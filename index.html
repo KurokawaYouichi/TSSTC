@@ -3,1300 +3,1356 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SEIFU CourtLog｜ソフトテニス個人活動管理</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans JP -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
-            num: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-          },
-          colors: {
-            navy: '#0f2942',
-            court: '#0d7377',
-            'court-dark': '#095256',
-            ball: '#c7f000',
-            'ball-dark': '#9ec200',
-            surface: '#f4f7f8',
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <title>SEIFU CourtLog</title>
   <style>
-    /* カスタムスクロールバーとモバイルタップ最適化 */
-    * { -webkit-tap-highlight-color: transparent; }
-    body {
-      background-color: #e6ecee;
-      font-family: "Noto Sans JP", "Inter", sans-serif;
-      overscroll-behavior-y: none;
+    :root {
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-deep: #1E3A8A;
+      --primary-light: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --warning: #D97706;
+      --warning-bg: #FEF3C7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-height: 68px;
     }
-    .app-shell {
-      max-width: 480px;
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-height) + 20px);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--primary-deep), var(--primary-dark) 55%, var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(29, 78, 216, 0.25);
+    }
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .badge-admin {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #FACC15;
+      color: #1E293B;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: rgba(255, 255, 255, 0.28); }
+
+    /* Container & Views */
+    .container {
+      max-width: 680px;
       margin: 0 auto;
-      min-height: 100dvh;
-      background-color: #f4f7f8;
-      box-shadow: 0 0 40px rgba(15, 41, 66, 0.12);
-      position: relative;
+      padding: 14px;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    /* Hero Countdown Card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border: none;
+    }
+    .hero-label {
+      font-size: 0.78rem;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+    .hero-goal {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 4px 0 10px;
+    }
+    .hero-footer {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 10px;
+    }
+    .countdown-num {
+      font-size: 1.8rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .pill-green { background: var(--success-bg); color: var(--success); }
+    .pill-amber { background: var(--warning-bg); color: var(--warning); }
+    .pill-red { background: var(--danger-bg); color: var(--danger); }
+    .pill-gray { background: #F1F5F9; color: var(--text-muted); }
+
+    /* Lists */
+    .item-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FAFCFF;
+    }
+    .item-box:last-child { margin-bottom: 0; }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 0 0 4px;
+    }
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tag Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); }
+    .stat-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid transparent;
     }
-    .pb-safe {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    .cal-day:hover { background: var(--primary-light); }
+    .cal-day.today { border-color: var(--primary); color: var(--primary-dark); font-weight: 800; }
+    .cal-day.selected { background: var(--primary); color: #fff; }
+    .cal-dots {
+      display: flex;
+      gap: 2px;
+      margin-top: 2px;
+      height: 5px;
     }
-    .bottom-nav-safe {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+    .dot { width: 5px; height: 5px; border-radius: 50%; }
+    .dot-tour { background: #EF4444; }
+    .dot-plan { background: #2563EB; }
+    .cal-day.selected .dot-plan { background: #fff; }
+    .cal-day.selected .dot-tour { background: #FDE047; }
+
+    /* Condition Rating */
+    .cond-row { display: flex; gap: 6px; margin-top: 6px; }
+    .cond-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* モーダルアニメーション */
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0.5; }
-      to { transform: translateY(0); opacity: 1; }
+    .cond-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
     }
-    .animate-slide-up {
-      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    /* Checkable Menu Item */
+    .menu-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .menu-check input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
     }
-    .animate-fade-in {
-      animation: fadeIn 0.2s ease-out forwards;
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
     }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn .nav-icon { font-size: 1.25rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary-dark); }
+    .nav-btn.active .nav-icon { transform: scale(1.08); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    @media (min-width: 640px) {
+      .modal { border-radius: 18px; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--primary-deep); margin: 0; }
+    .close-btn {
+      background: #F1F5F9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 16px 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body>
 
-  <!-- アプリ本体シェル（モバイル最適化・PC中央表示） -->
-  <div class="app-shell">
-
-    <!-- ヘッダー -->
-    <header class="sticky top-0 z-30 bg-navy text-white px-4 py-3 flex items-center justify-between shadow-md">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-full bg-ball text-navy flex items-center justify-center shadow-inner">
-          <i data-lucide="trophy" class="w-4 h-4 stroke-[2.5]"></i>
-        </div>
-        <div>
-          <h1 class="font-bold text-base leading-tight tracking-tight flex items-center gap-1.5">
-            CourtNote
-            <span class="text-[10px] font-medium bg-court px-1.5 py-0.5 rounded-full text-teal-50">Soft Tennis</span>
-          </h1>
-          <p class="text-[11px] text-slate-300 leading-none mt-0.5" id="header-subtitle">ホーム・目標管理</p>
-        </div>
-      </div>
-      <button id="btn-open-settings" class="p-2 rounded-full hover:bg-white/10 active:bg-white/20 transition" aria-label="設定">
-        <i data-lucide="settings" class="w-5 h-5"></i>
-      </button>
-    </header>
-
-    <!-- メインコンテンツ領域 -->
-    <main id="main-content" class="flex-1 px-4 pt-4 pb-safe space-y-4 overflow-y-auto">
-      <!-- JavaScriptで各タブの画面を描画 -->
-    </main>
-
-    <!-- 下部固定タブナビゲーション -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 bottom-nav-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-      <div class="grid grid-cols-4 h-16">
-        <button data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-          <i data-lucide="home" class="w-5 h-5"></i>
-          <span class="text-[11px] font-bold">ホーム</span>
-        </button>
-        <button data-tab="matches" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-          <i data-lucide="swords" class="w-5 h-5"></i>
-          <span class="text-[11px] font-bold">試合記録</span>
-        </button>
-        <button data-tab="calendar" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-          <i data-lucide="calendar-days" class="w-5 h-5"></i>
-          <span class="text-[11px] font-bold">練習計画</span>
-        </button>
-        <button data-tab="menus" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-          <i data-lucide="list-checks" class="w-5 h-5"></i>
-          <span class="text-[11px] font-bold">メニュー</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- モーダルコンテナ -->
-    <div id="modal-root" class="fixed inset-0 z-50 hidden">
-      <div id="modal-backdrop" class="absolute inset-0 bg-navy/60 backdrop-blur-[2px] animate-fade-in"></div>
-      <div id="modal-panel" class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white rounded-t-3xl max-h-[90dvh] flex flex-col shadow-2xl animate-slide-up">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h2 id="modal-title" class="font-bold text-lg text-navy">タイトル</h2>
-          <button id="modal-close" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-        <div id="modal-body" class="p-5 overflow-y-auto flex-1 space-y-4">
-          <!-- モーダルの中身 -->
-        </div>
-      </div>
+  <header class="app-header">
+    <div class="app-title">
+      <span>🎾</span>
+      <span>SEIFU CourtLog</span>
+      <span id="adminBadge" class="badge-admin" style="display:none;">管理者</span>
     </div>
+    <button class="icon-btn" onclick="openSettingsModal()" title="設定・バックアップ">⚙️</button>
+  </header>
 
-    <!-- トースト通知 -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
-      <div class="bg-navy text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-ball"></i>
-        <span id="toast-message">保存しました</span>
-      </div>
-    </div>
-
-    <!-- 確認ダイアログ（confirm()の代替） -->
-    <div id="confirm-root" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
-      <div class="absolute inset-0 bg-navy/60 backdrop-blur-[2px]"></div>
-      <div class="relative bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl space-y-4 animate-fade-in">
-        <h3 id="confirm-title" class="font-bold text-base text-navy">確認</h3>
-        <p id="confirm-desc" class="text-sm text-slate-600 leading-relaxed"></p>
-        <div class="flex gap-2 pt-1">
-          <button id="confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">キャンセル</button>
-          <button id="confirm-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 transition">削除する</button>
+  <main class="container">
+    <!-- ホーム（目標・課題） -->
+    <section id="view-home" class="view active">
+      <div class="card hero-card">
+        <div class="hero-label" id="heroGoalType">長期目標</div>
+        <div class="hero-goal" id="heroGoalTitle">目標を設定してください</div>
+        <div class="hero-footer">
+          <div>
+            <div class="hero-label">期限</div>
+            <div id="heroGoalDate" style="font-weight:700;">—</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="hero-label">残り</div>
+            <div class="countdown-num" id="heroCountdown">—</div>
+          </div>
         </div>
       </div>
-    </div>
 
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statMatches">0</div>
+          <div class="stat-lbl">試合数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statWinRate">—</div>
+          <div class="stat-lbl">勝率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statDoneMenus">0</div>
+          <div class="stat-lbl">今日の達成</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎯 目標一覧（いつまでに）</h2>
+          <button class="btn btn-primary btn-sm" onclick="openGoalModal()">＋ 追加</button>
+        </div>
+        <div id="goalsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔥 今の重点課題（最大3つ推奨）</h2>
+          <button class="btn btn-primary btn-sm" onclick="openIssueModal()">＋ 追加</button>
+        </div>
+        <div id="issuesList"></div>
+      </div>
+    </section>
+
+    <!-- 試合記録 -->
+    <section id="view-matches" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏆 試合記録</h2>
+          <button class="btn btn-primary btn-sm" onclick="openMatchModal()">＋ 記録する</button>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <input type="text" id="matchSearch" class="form-control" placeholder="学校名・特徴・メモで検索..." oninput="renderMatches()" />
+        </div>
+        <div id="matchesList"></div>
+      </div>
+    </section>
+
+    <!-- 練習計画（カレンダー） -->
+    <section id="view-plan" class="view">
+      <div class="card">
+        <div class="cal-header">
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">◀</button>
+          <strong id="calMonthLabel" style="color:var(--primary-deep);font-size:1rem;"></strong>
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div style="display:flex;gap:12px;margin-top:8px;font-size:0.74rem;color:var(--text-muted);justify-content:center;">
+          <span><span class="dot dot-tour" style="display:inline-block;"></span> 大会・試合日程</span>
+          <span><span class="dot dot-plan" style="display:inline-block;"></span> 練習計画あり</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="selectedDateLabel">📅 選択日</h2>
+          <button id="addTourBtn" class="btn btn-danger btn-sm" onclick="openTournamentModal()" style="display:none;">＋ 大会日程</button>
+        </div>
+        <div id="tournamentBox" style="margin-bottom:12px;"></div>
+
+        <div class="form-group">
+          <label class="form-label">今日のコンディション（5段階）</label>
+          <div class="cond-row" id="condButtons"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">練習計画・メモ</label>
+          <textarea id="planNote" class="form-control" rows="3" placeholder="例：サーブの確率意識、カットサーブ対策など"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveDailyPlan()">この日の計画・体調を保存</button>
+      </div>
+    </section>
+
+    <!-- 練習メニュー＆ログ -->
+    <section id="view-menus" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">✅ 今日の練習ログ（<span id="logDateLabel"></span>）</h2>
+          <span class="pill pill-blue" id="logSummaryPill">0件 / 0分</span>
+        </div>
+        <div class="chips" id="menuFilterChips" style="margin-bottom:12px;"></div>
+        <div id="menuList"></div>
+        <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="openMenuModal()">＋ 基本メニューを追加</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home" onclick="switchView('home')">
+      <span class="nav-icon">🏠</span><span>ホーム</span>
+    </button>
+    <button class="nav-btn" data-view="matches" onclick="switchView('matches')">
+      <span class="nav-icon">🏆</span><span>試合記録</span>
+    </button>
+    <button class="nav-btn" data-view="plan" onclick="switchView('plan')">
+      <span class="nav-icon">📅</span><span>練習計画</span>
+    </button>
+    <button class="nav-btn" data-view="menus" onclick="switchView('menus')">
+      <span class="nav-icon">🎾</span><span>メニュー</span>
+    </button>
+  </nav>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <button class="close-btn" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
-    /**
-     * =========================================================
-     * CourtNote - ソフトテニス個人活動管理アプリ
-     * すべてのデータは localStorage に自動保存されます
-     * =========================================================
-     */
-    const STORAGE_KEY = 'courtNote_softTennis_v1';
-
-    // 日付ユーティリティ（YYYY-MM-DD）
-    function toDateStr(date = new Date()) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function addDays(dateStr, days) {
-      const d = new Date(dateStr + 'T00:00:00');
-      d.setDate(d.getDate() + days);
-      return toDateStr(d);
-    }
-
-    function diffDaysFromToday(targetDateStr) {
-      if (!targetDateStr) return null;
-      const today = new Date(toDateStr() + 'T00:00:00');
-      const target = new Date(targetDateStr + 'T00:00:00');
-      return Math.round((target - today) / (1000 * 60 * 60 * 24));
-    }
-
-    function formatDateJP(dateStr) {
-      if (!dateStr) return '期限なし';
-      const [y, m, d] = dateStr.split('-');
-      return `${Number(m)}/${Number(d)}`;
-    }
-
-    function formatFullDateJP(dateStr) {
-      if (!dateStr) return '';
-      const dt = new Date(dateStr + 'T00:00:00');
-      const weeks = ['日', '月', '火', '水', '木', '金', '土'];
-      return `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日(${weeks[dt.getDay()]})`;
-    }
-
-    function genId() {
-      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    }
-
-    function escapeHtml(str = '') {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // 定数定義
-    const OPPONENT_TAGS = [
-      'カットサーブ', 'ロブ多用', '前衛が動く', 'バックが狙い目',
-      'ミスが少ない', 'スピードボール', 'ダブル前衛', 'メンタル強い'
-    ];
-    const MENU_CATEGORIES = ['すべて', '共通', '後衛', '前衛', 'サーブ', 'フットワーク'];
+    const STORAGE_KEY = 'seifu_courtlog_v1';
+    const ADMIN_PIN = '1234';
+    const FEATURE_TAGS = ['カットサーブ', 'ロブ多用', '前衛が動く', 'バックが狙い目', 'ストローク強い', 'ミドル攻撃', '粘り強い', '速い展開'];
+    const MENU_CATEGORIES = ['すべて', '共通', '前衛', '後衛', 'サーブ', 'フットワーク'];
     const ISSUE_STATUSES = ['未着手', '意識中', '定着'];
-    const COURT_TYPES = ['オムニ', 'クレー', 'ハード', 'インドア'];
 
-    // 初期サンプルデータ生成
-    function createInitialData() {
-      const today = toDateStr();
-      return {
-        goal: {
-          title: '春季地区大会 ベスト8進出・県大会出場',
-          deadline: addDays(today, 45),
-          memo: 'まずは1試合1試合、自分たちのリズムでファーストサーブから攻める！'
-        },
-        issues: [
-          {
-            id: genId(),
-            title: 'セカンドサーブの確率を90%以上にする',
-            deadline: addDays(today, 14),
-            status: '意識中'
-          },
-          {
-            id: genId(),
-            title: 'バックハンドのクロスラリーを安定させる',
-            deadline: addDays(today, 21),
-            status: '未着手'
-          },
-          {
-            id: genId(),
-            title: '前衛のポーチに出るタイミングと声かけ',
-            deadline: addDays(today, 10),
-            status: '定着'
-          }
-        ],
-        matches: [
-          {
-            id: genId(),
-            date: addDays(today, -3),
-            type: '練習試合',
-            school: '青葉高校',
-            pair: '佐藤・高橋ペア',
-            myScore: 4,
-            oppScore: 2,
-            court: 'オムニ',
-            tags: ['ロブ多用', 'ミスが少ない'],
-            oppMemo: '後衛が深いロブで粘ってくるタイプ。前衛はセンター寄りのポジション。',
-            goodPoint: 'チャンスボールを焦らずコースに打ち分けられた。前衛との連携が良かった。',
-            nextPoint: '中盤でセカンドサーブが甘くなり叩かれたので、深さを意識する。',
-            mentalNote: '2-2に追いつかれた場面で、深呼吸してリズムを戻せた。'
-          },
-          {
-            id: genId(),
-            date: addDays(today, -12),
-            type: '公式戦',
-            school: '緑ヶ丘高校',
-            pair: '鈴木・田中ペア',
-            myScore: 2,
-            oppScore: 4,
-            court: 'クレー',
-            tags: ['カットサーブ', '前衛が動く', 'スピードボール'],
-            oppMemo: 'カットサーブで崩して前衛がポーチに出てくる攻撃的なペア。',
-            goodPoint: '相手の強いボールに対しても、コンパクトなスイングで返球できた場面があった。',
-            nextPoint: 'カットサーブのレシーブ対応を練習する。ロブで前衛の頭を抜く意識を持つ。',
-            mentalNote: '序盤に連続失点して受け身になってしまった。最初から声を出す！'
-          }
-        ],
-        plans: [
-          {
-            id: genId(),
-            date: today,
-            title: '放課後 強化練習',
-            isEvent: false,
-            theme: 'セカンドサーブ強化・レシーブ対応',
-            condition: 4,
-            memo: '右肩の張りはなし。アップを長めに行ってからサーブ練習に入る。'
-          },
-          {
-            id: genId(),
-            date: addDays(today, 3),
-            title: '練習試合 vs 南高校・東高校',
-            isEvent: true,
-            theme: '試合での課題実践（ポーチ・コース打ち分け）',
-            condition: 5,
-            memo: 'オムニコート。替えのグリップとスポーツドリンクを持参。'
-          }
-        ],
-        menus: [
-          { id: 'm1', name: 'ショートラリー（ウォームアップ）', category: '共通', minutes: 10, point: '面を安定させ、低い弾道で丁寧にラリーする' },
-          { id: 'm2', name: 'クロス乱打（フォア・バック）', category: '後衛', minutes: 20, point: '打点を前へ。深いボールで相手を下げる意識' },
-          { id: 'm3', name: 'ポーチボレー・スマッシュ連打', category: '前衛', minutes: 15, point: '一歩目のステップを速く、前で触って決める' },
-          { id: 'm4', name: 'セカンドサーブ的当て練習', category: 'サーブ', minutes: 15, point: 'トスを一定にし、回転をかけて確実に枠内へ' },
-          { id: 'm5', name: '左右振り回しフットワーク', category: 'フットワーク', minutes: 15, point: 'スプリットステップからの素早い切り返し' },
-          { id: 'm6', name: '形式練習（サーブレシーブから4点先取）', category: '共通', minutes: 25, point: '実戦と同じ緊張感で声を出して組み立てる' }
-        ],
-        // 日付ごとの練習ログ: { "2026-12-24": { completedIds: ["m1"], memo: "..." } }
-        menuLogs: {
-          [today]: {
-            completedIds: ['m1'],
-            memo: 'アップの感触は良好！面がブレなかった。'
-          }
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const defaultData = () => ({
+      goals: [
+        { id: 'g1', type: '長期目標', title: '地区大会ベスト8進出', deadline: '2027-05-20', criteria: '公式戦3勝以上' }
+      ],
+      issues: [
+        { id: 'i1', title: 'セカンドサーブの確率を90%以上にする', status: '意識中' },
+        { id: 'i2', title: '前衛のポーチに出るタイミングを早める', status: '未着手' }
+      ],
+      matches: [
+        {
+          id: 'm1', date: todayStr(), type: '練習試合', opponent: '〇〇高校', pair: '佐藤・鈴木',
+          score: '4-2', result: '勝', features: ['ロブ多用', '粘り強い'],
+          good: 'ファーストサーブが安定し、前衛が積極的に決めてくれた。',
+          next: 'ロブへのスマッシュを焦らず打つ。',
+          memo: '風がある日は深めに入れる意識。'
         }
-      };
-    }
+      ],
+      tournaments: [
+        { id: 't1', date: '2027-01-17', title: '冬季練習試合（〇〇高校）', note: '8:30集合 / オムニコート' }
+      ],
+      plans: {},
+      menus: [
+        { id: 'mn1', category: '共通', name: 'ショート乱打・ボレーボレー', minutes: 15, tip: '面の角度を安定させ、足を止めない' },
+        { id: 'mn2', category: '後衛', name: 'クロスストローク打ち合い', minutes: 20, tip: '打点を前で捉えて深いボールを打つ' },
+        { id: 'mn3', category: '前衛', name: 'ボレー・スマッシュ決定練習', minutes: 20, tip: 'スプリットステップから前に踏み込む' },
+        { id: 'mn4', category: 'サーブ', name: 'コース狙いサーブ練習', minutes: 15, tip: 'トスの位置を一定にして確率重視' },
+        { id: 'mn5', category: 'フットワーク', name: 'サイドステップ・切り返し', minutes: 10, tip: '重心を低く保って素早く戻る' }
+      ],
+      logs: {}
+    });
 
-    // アプリ状態
     let state = loadState();
-    let currentTab = 'home';
-    let matchFilter = { query: '', result: 'all' };
-    let menuCategory = 'すべて';
-    let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-    let selectedCalendarDate = toDateStr();
+    let isAdmin = false;
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedDate = todayStr();
+    let activeMenuCategory = 'すべて';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const init = createInitialData();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
-          return init;
-        }
-        return JSON.parse(raw);
+        if (!raw) return defaultData();
+        return Object.assign(defaultData(), JSON.parse(raw));
       } catch (e) {
-        console.error('Failed to load state', e);
-        return createInitialData();
+        return defaultData();
       }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('保存容量がいっぱいです');
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // トースト表示
-    let toastTimer = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = message;
-      toast.classList.remove('opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2000);
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     }
 
-    // カスタム確認ダイアログ
-    function showConfirm(title, desc, okLabel = '削除する') {
-      return new Promise((resolve) => {
-        const root = document.getElementById('confirm-root');
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-desc').textContent = desc;
-        const okBtn = document.getElementById('confirm-ok');
-        const cancelBtn = document.getElementById('confirm-cancel');
-        okBtn.textContent = okLabel;
-        root.classList.remove('hidden');
-        root.classList.add('flex');
-
-        const cleanup = (result) => {
-          root.classList.add('hidden');
-          root.classList.remove('flex');
-          okBtn.onclick = null;
-          cancelBtn.onclick = null;
-          resolve(result);
-        };
-        okBtn.onclick = () => cleanup(true);
-        cancelBtn.onclick = () => cleanup(false);
-      });
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    // モーダル制御
-    function openModal(title, htmlContent, onMount) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = htmlContent;
-      document.getElementById('modal-root').classList.remove('hidden');
-      lucide.createIcons();
-      if (typeof onMount === 'function') onMount();
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
     }
 
-    function closeModal() {
-      document.getElementById('modal-root').classList.add('hidden');
-    }
-
-    document.getElementById('modal-close').addEventListener('click', closeModal);
-    document.getElementById('modal-backdrop').addEventListener('click', closeModal);
-
-    // タブ切り替え
-    const TAB_TITLES = {
-      home: 'ホーム・目標管理',
-      matches: '試合記録・振り返り',
-      calendar: '練習計画・カレンダー',
-      menus: '練習メニュー・ログ'
-    };
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.getElementById('header-subtitle').textContent = TAB_TITLES[tab];
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.classList.toggle('text-court', isActive);
-        btn.classList.toggle('text-slate-400', !isActive);
-      });
-      render();
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`view-${name}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-view="${name}"]`).classList.add('active');
+      if (name === 'home') renderHome();
+      if (name === 'matches') renderMatches();
+      if (name === 'plan') renderPlan();
+      if (name === 'menus') renderMenus();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // メイン描画
-    function render() {
-      const main = document.getElementById('main-content');
-      if (currentTab === 'home') renderHome(main);
-      else if (currentTab === 'matches') renderMatches(main);
-      else if (currentTab === 'calendar') renderCalendar(main);
-      else if (currentTab === 'menus') renderMenus(main);
-      lucide.createIcons();
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
     }
 
-    /* =========================================================
-     * 1. ホーム（目標・課題）
-     * ========================================================= */
-    function renderHome(container) {
-      const goal = state.goal || { title: '目標を設定しよう', deadline: '', memo: '' };
-      const diff = diffDaysFromToday(goal.deadline);
-      let countdownHtml = '<span class="text-xs bg-white/15 px-2.5 py-1 rounded-full">期限未設定</span>';
-      if (diff !== null) {
-        if (diff > 0) {
-          countdownHtml = `<div class="bg-ball text-navy px-3 py-1.5 rounded-xl text-center shadow-sm shrink-0">
-            <div class="text-[10px] font-bold leading-none">あと</div>
-            <div class="font-num text-2xl font-extrabold leading-tight">${diff}<span class="text-xs font-bold ml-0.5">日</span></div>
-          </div>`;
-        } else if (diff === 0) {
-          countdownHtml = `<div class="bg-amber-400 text-navy px-3 py-1.5 rounded-xl text-center shadow-sm shrink-0">
-            <div class="text-xs font-extrabold">今日が本番！</div>
-          </div>`;
-        } else {
-          countdownHtml = `<div class="bg-white/20 text-white px-3 py-1.5 rounded-xl text-center shrink-0">
-            <div class="text-[10px] font-bold">期限から</div>
-            <div class="font-num text-sm font-bold">${Math.abs(diff)}日経過</div>
-          </div>`;
-        }
+    /* ---------- HOME ---------- */
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const now = new Date(); now.setHours(0,0,0,0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function renderHome() {
+      const g = state.goals[0];
+      if (g) {
+        document.getElementById('heroGoalType').textContent = g.type;
+        document.getElementById('heroGoalTitle').textContent = g.title;
+        document.getElementById('heroGoalDate').textContent = g.deadline || '未設定';
+        const d = daysUntil(g.deadline);
+        document.getElementById('heroCountdown').textContent = d === null ? '—' : (d >= 0 ? `${d}日` : '終了');
+      } else {
+        document.getElementById('heroGoalType').textContent = '目標';
+        document.getElementById('heroGoalTitle').textContent = '下の「＋追加」から目標を登録しよう';
+        document.getElementById('heroGoalDate').textContent = '—';
+        document.getElementById('heroCountdown').textContent = '—';
       }
 
-      // 戦績サマリー
-      const total = state.matches.length;
-      const wins = state.matches.filter(m => Number(m.myScore) > Number(m.oppScore)).length;
-      const losses = state.matches.filter(m => Number(m.myScore) < Number(m.oppScore)).length;
-      const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+      // Stats
+      const totalM = state.matches.length;
+      const wins = state.matches.filter(m => m.result === '勝').length;
+      document.getElementById('statMatches').textContent = totalM;
+      document.getElementById('statWinRate').textContent = totalM ? `${Math.round((wins / totalM) * 100)}%` : '—';
+      const todayLog = state.logs[todayStr()] || {};
+      const doneCount = Object.values(todayLog).filter(x => x && x.done).length;
+      document.getElementById('statDoneMenus').textContent = doneCount;
 
-      // 今日の練習予定
-      const todayStr = toDateStr();
-      const todayPlan = state.plans.find(p => p.date === todayStr);
+      // Goals
+      const gl = document.getElementById('goalsList');
+      if (!state.goals.length) {
+        gl.innerHTML = '<div class="empty-msg">まだ目標がありません。</div>';
+      } else {
+        gl.innerHTML = state.goals.map(item => {
+          const d = daysUntil(item.deadline);
+          const badge = d === null ? '' : `<span class="pill pill-blue">${d >= 0 ? `あと${d}日` : '期限過ぎ'}</span>`;
+          return `
+            <div class="item-box">
+              <div class="item-top">
+                <div>
+                  <span class="pill pill-gray" style="margin-bottom:4px;">${escapeHtml(item.type)}</span> ${badge}
+                  <div class="item-title">${escapeHtml(item.title)}</div>
+                  <div class="item-meta">期限: ${escapeHtml(item.deadline || '—')} ${item.criteria ? `｜ 基準: ${escapeHtml(item.criteria)}` : ''}</div>
+                </div>
+              </div>
+              <div class="item-actions">
+                <button class="btn btn-outline btn-sm" onclick="openGoalModal('${item.id}')">編集</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteGoal('${item.id}')">削除</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
 
-      // 課題リスト
-      const statusBadgeClass = (s) => {
-        if (s === '定着') return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-        if (s === '意識中') return 'bg-amber-100 text-amber-800 border-amber-200';
-        return 'bg-slate-100 text-slate-600 border-slate-200';
+      // Issues
+      const il = document.getElementById('issuesList');
+      if (!state.issues.length) {
+        il.innerHTML = '<div class="empty-msg">まだ重点課題がありません。</div>';
+      } else {
+        il.innerHTML = state.issues.map(item => {
+          const cls = item.status === '定着' ? 'pill-green' : (item.status === '意識中' ? 'pill-amber' : 'pill-gray');
+          return `
+            <div class="item-box">
+              <div class="item-top">
+                <div style="flex:1;">
+                  <div class="item-title">${escapeHtml(item.title)}</div>
+                  <button class="pill ${cls}" style="border:none;cursor:pointer;margin-top:4px;" onclick="cycleIssueStatus('${item.id}')">
+                    ● ${escapeHtml(item.status)}（タップで切替）
+                  </button>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="deleteIssue('${item.id}')">削除</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function openGoalModal(id = null) {
+      const g = id ? state.goals.find(x => x.id === id) : { type: '長期目標', title: '', deadline: '', criteria: '' };
+      openModal(id ? '目標を編集' : '目標を追加', `
+        <form onsubmit="saveGoal(event, '${id || ''}')">
+          <div class="form-group">
+            <label class="form-label">種別</label>
+            <select id="gType" class="form-control">
+              <option ${g.type === '長期目標' ? 'selected' : ''}>長期目標</option>
+              <option ${g.type === '短期目標' ? 'selected' : ''}>短期目標</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">目標内容 *</label>
+            <input id="gTitle" class="form-control" required value="${escapeHtml(g.title)}" placeholder="例：県大会出場" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">いつまでに（期限）</label>
+            <input id="gDeadline" type="date" class="form-control" value="${escapeHtml(g.deadline)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">達成基準（数値・状態）</label>
+            <input id="gCriteria" class="form-control" value="${escapeHtml(g.criteria)}" placeholder="例：ベスト8以上" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">保存する</button>
+        </form>
+      `);
+    }
+
+    function saveGoal(e, id) {
+      e.preventDefault();
+      const item = {
+        id: id || uid('g'),
+        type: document.getElementById('gType').value,
+        title: document.getElementById('gTitle').value.trim(),
+        deadline: document.getElementById('gDeadline').value,
+        criteria: document.getElementById('gCriteria').value.trim()
       };
-
-      const issuesHtml = state.issues.length === 0
-        ? `<div class="text-center py-6 text-slate-400 text-sm">課題はまだ登録されていません</div>`
-        : state.issues.map(issue => {
-            const dDiff = diffDaysFromToday(issue.deadline);
-            const deadlineLabel = issue.deadline
-              ? `${formatDateJP(issue.deadline)}まで${dDiff !== null && dDiff >= 0 ? ` (残${dDiff}日)` : ''}`
-              : '期限なし';
-            return `
-              <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-start gap-3">
-                <button onclick="cycleIssueStatus('${issue.id}')" class="shrink-0 mt-0.5 text-[11px] font-bold px-2.5 py-1 rounded-full border transition active:scale-95 ${statusBadgeClass(issue.status)}" title="タップでステータス変更">
-                  ${escapeHtml(issue.status)}
-                </button>
-                <div class="flex-1 min-w-0">
-                  <p class="font-bold text-sm text-slate-800 leading-snug ${issue.status === '定着' ? 'line-through text-slate-400' : ''}">${escapeHtml(issue.title)}</p>
-                  <div class="flex items-center gap-1 mt-1.5 text-[11px] text-slate-500">
-                    <i data-lucide="clock" class="w-3 h-3"></i>
-                    <span>${escapeHtml(deadlineLabel)}</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="openIssueModal('${issue.id}')" class="p-1.5 text-slate-400 hover:text-court rounded-lg hover:bg-slate-50">
-                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                  </button>
-                  <button onclick="deleteIssue('${issue.id}')" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-slate-50">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-      container.innerHTML = `
-        <!-- 目標カード -->
-        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-[#133b5c] to-court text-white p-5 shadow-lg">
-          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/5 pointer-events-none"></div>
-          <div class="flex items-start justify-between gap-3 relative">
-            <div class="space-y-1 flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 text-ball text-xs font-bold tracking-wide">
-                <i data-lucide="target" class="w-3.5 h-3.5"></i>
-                <span>MY GOAL</span>
-              </div>
-              <h2 class="text-lg font-bold leading-snug">${escapeHtml(goal.title)}</h2>
-              ${goal.deadline ? `<p class="text-xs text-teal-100/90 flex items-center gap-1 pt-0.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>期限: ${escapeHtml(formatFullDateJP(goal.deadline))}</p>` : ''}
-            </div>
-            ${countdownHtml}
-          </div>
-          ${goal.memo ? `<p class="mt-3 text-xs text-slate-200 bg-white/10 rounded-xl px-3 py-2 leading-relaxed">${escapeHtml(goal.memo)}</p>` : ''}
-          <button onclick="openGoalModal()" class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-white/90 hover:text-ball transition">
-            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>目標を編集する
-          </button>
-        </section>
-
-        <!-- サマリーミニカード -->
-        <section class="grid grid-cols-2 gap-3">
-          <button onclick="switchTab('matches')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm hover:border-court/40 transition active:scale-[0.98]">
-            <div class="flex items-center justify-between text-slate-500 text-xs font-bold mb-1">
-              <span>直近の戦績</span>
-              <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
-            </div>
-            <div class="font-num flex items-baseline gap-1.5">
-              <span class="text-2xl font-extrabold text-navy">${winRate}<span class="text-sm">%</span></span>
-              <span class="text-xs text-slate-500 font-bold">${wins}勝 ${losses}敗</span>
-            </div>
-          </button>
-
-          <button onclick="switchTab('calendar')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm hover:border-court/40 transition active:scale-[0.98]">
-            <div class="flex items-center justify-between text-slate-500 text-xs font-bold mb-1">
-              <span>今日の予定</span>
-              <i data-lucide="calendar-check" class="w-4 h-4 text-court"></i>
-            </div>
-            <div class="text-sm font-bold text-navy truncate">
-              ${todayPlan ? escapeHtml(todayPlan.title) : '予定なし'}
-            </div>
-            <div class="text-[11px] text-slate-400 truncate mt-0.5">
-              ${todayPlan ? escapeHtml(todayPlan.theme || 'タップして詳細確認') : 'タップして予定を登録'}
-            </div>
-          </button>
-        </section>
-
-        <!-- 今の重点課題 -->
-        <section class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-navy text-base flex items-center gap-1.5">
-              <i data-lucide="zap" class="w-4 h-4 text-court"></i>
-              今の重点課題
-              <span class="text-xs font-normal text-slate-400">(${state.issues.length})</span>
-            </h3>
-            <button onclick="openIssueModal()" class="inline-flex items-center gap-1 bg-court text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>追加
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-400 -mt-1">※ ステータスバッジをタップすると「未着手 → 意識中 → 定着」に切り替わります</p>
-          <div class="space-y-2.5">${issuesHtml}</div>
-        </section>
-      `;
+      if (id) state.goals = state.goals.map(x => x.id === id ? item : x);
+      else state.goals.push(item);
+      saveState(); closeModal(); renderHome(); showToast('目標を保存しました');
     }
 
-    function openGoalModal() {
-      const g = state.goal || { title: '', deadline: '', memo: '' };
-      openModal('目標の編集', `
-        <form id="goal-form" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">目標内容 *</label>
-            <input type="text" name="title" value="${escapeHtml(g.title)}" required placeholder="例：春季大会ベスト8進出" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-court" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">いつまでに（期限）</label>
-            <input type="date" name="deadline" value="${escapeHtml(g.deadline)}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-court" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">ひとことメモ・意気込み</label>
-            <textarea name="memo" rows="3" placeholder="達成するために大切にしたいこと" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-court">${escapeHtml(g.memo)}</textarea>
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-court text-white font-bold text-sm shadow-md active:scale-[0.98] transition">保存する</button>
-        </form>
-      `, () => {
-        document.getElementById('goal-form').onsubmit = (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          state.goal = {
-            title: fd.get('title').trim(),
-            deadline: fd.get('deadline'),
-            memo: fd.get('memo').trim()
-          };
-          saveState();
-          closeModal();
-          render();
-          showToast('目標を更新しました');
-        };
-      });
+    function deleteGoal(id) {
+      if (!confirm('この目標を削除しますか？')) return;
+      state.goals = state.goals.filter(x => x.id !== id);
+      saveState(); renderHome(); showToast('削除しました');
     }
 
-    function openIssueModal(id = null) {
-      const existing = id ? state.issues.find(i => i.id === id) : null;
-      openModal(existing ? '課題を編集' : '新しい課題を追加', `
-        <form id="issue-form" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">課題の内容 *</label>
-            <input type="text" name="title" value="${escapeHtml(existing?.title || '')}" required placeholder="例：セカンドサーブの確率を上げる" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-court" />
+    function openIssueModal() {
+      openModal('重点課題を追加', `
+        <form onsubmit="saveIssue(event)">
+          <div class="form-group">
+            <label class="form-label">課題内容 *</label>
+            <input id="iTitle" class="form-control" required placeholder="例：ロブを打たれた後の下がり方を早くする" />
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">いつまでに（期限）</label>
-            <input type="date" name="deadline" value="${escapeHtml(existing?.deadline || '')}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-court" />
+          <div class="form-group">
+            <label class="form-label">ステータス</label>
+            <select id="iStatus" class="form-control">
+              ${ISSUE_STATUSES.map(s => `<option>${s}</option>`).join('')}
+            </select>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">ステータス</label>
-            <div class="grid grid-cols-3 gap-2">
-              ${ISSUE_STATUSES.map(s => `
-                <label class="cursor-pointer">
-                  <input type="radio" name="status" value="${s}" class="peer hidden" ${(existing?.status || '意識中') === s ? 'checked' : ''} />
-                  <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-500 peer-checked:bg-court peer-checked:text-white peer-checked:border-court transition">${s}</div>
-                </label>
-              `).join('')}
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-court text-white font-bold text-sm shadow-md active:scale-[0.98] transition">保存する</button>
+          <button type="submit" class="btn btn-primary btn-block">追加する</button>
         </form>
-      `, () => {
-        document.getElementById('issue-form').onsubmit = (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const item = {
-            id: existing ? existing.id : genId(),
-            title: fd.get('title').trim(),
-            deadline: fd.get('deadline'),
-            status: fd.get('status')
-          };
-          if (existing) {
-            state.issues = state.issues.map(i => i.id === existing.id ? item : i);
-          } else {
-            state.issues.unshift(item);
-          }
-          saveState();
-          closeModal();
-          render();
-          showToast(existing ? '課題を更新しました' : '課題を追加しました');
-        };
+      `);
+    }
+
+    function saveIssue(e) {
+      e.preventDefault();
+      state.issues.push({
+        id: uid('i'),
+        title: document.getElementById('iTitle').value.trim(),
+        status: document.getElementById('iStatus').value
       });
+      saveState(); closeModal(); renderHome(); showToast('課題を追加しました');
     }
 
     function cycleIssueStatus(id) {
-      const issue = state.issues.find(i => i.id === id);
-      if (!issue) return;
-      const idx = ISSUE_STATUSES.indexOf(issue.status);
-      issue.status = ISSUE_STATUSES[(idx + 1) % ISSUE_STATUSES.length];
-      saveState();
-      render();
-      showToast(`「${issue.status}」に変更しました`);
+      state.issues = state.issues.map(x => {
+        if (x.id !== id) return x;
+        const idx = (ISSUE_STATUSES.indexOf(x.status) + 1) % ISSUE_STATUSES.length;
+        return { ...x, status: ISSUE_STATUSES[idx] };
+      });
+      saveState(); renderHome();
     }
 
-    async function deleteIssue(id) {
-      const ok = await showConfirm('課題の削除', 'この課題をリストから削除してもよろしいですか？');
-      if (!ok) return;
-      state.issues = state.issues.filter(i => i.id !== id);
-      saveState();
-      render();
-      showToast('課題を削除しました');
+    function deleteIssue(id) {
+      state.issues = state.issues.filter(x => x.id !== id);
+      saveState(); renderHome(); showToast('削除しました');
     }
 
-    /* =========================================================
-     * 2. 試合記録（スコア・振り返り）
-     * ========================================================= */
-    function renderMatches(container) {
-      const q = matchFilter.query.trim().toLowerCase();
-      const filtered = state.matches
+    /* ---------- MATCHES ---------- */
+    function renderMatches() {
+      const q = (document.getElementById('matchSearch').value || '').toLowerCase();
+      const list = state.matches
         .slice()
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-        .filter(m => {
-          const isWin = Number(m.myScore) > Number(m.oppScore);
-          const isLoss = Number(m.myScore) < Number(m.oppScore);
-          if (matchFilter.result === 'win' && !isWin) return false;
-          if (matchFilter.result === 'loss' && !isLoss) return false;
-          if (q) {
-            const hay = `${m.school} ${m.pair} ${m.oppMemo} ${(m.tags || []).join(' ')}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
+        .filter(m => !q || `${m.opponent} ${m.pair} ${(m.features||[]).join(' ')} ${m.good} ${m.next} ${m.memo}`.toLowerCase().includes(q));
 
-      const listHtml = filtered.length === 0
-        ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-100 text-slate-400 text-sm">該当する試合記録がありません</div>`
-        : filtered.map(m => {
-            const isWin = Number(m.myScore) > Number(m.oppScore);
-            const isLoss = Number(m.myScore) < Number(m.oppScore);
-            const badge = isWin
-              ? `<span class="bg-court text-white text-[11px] font-bold px-2 py-0.5 rounded-md">WIN</span>`
-              : isLoss
-                ? `<span class="bg-rose-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">LOSE</span>`
-                : `<span class="bg-slate-400 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">DRAW</span>`;
-
-            return `
-              <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      ${badge}
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(m.type)}</span>
-                      <span class="text-[11px] text-slate-400">${escapeHtml(formatDateJP(m.date))}・${escapeHtml(m.court || 'オムニ')}</span>
-                    </div>
-                    <h4 class="font-bold text-base text-navy mt-1">vs ${escapeHtml(m.school)}</h4>
-                    ${m.pair ? `<p class="text-xs text-slate-500">${escapeHtml(m.pair)}</p>` : ''}
-                  </div>
-                  <div class="text-right shrink-0">
-                    <div class="font-num text-2xl font-extrabold leading-none ${isWin ? 'text-court' : isLoss ? 'text-rose-500' : 'text-slate-600'}">
-                      ${m.myScore}<span class="text-slate-300 mx-0.5">-</span>${m.oppScore}
-                    </div>
-                    <div class="flex items-center justify-end gap-1 mt-2">
-                      <button onclick="openMatchModal('${m.id}')" class="p-1.5 rounded-lg bg-slate-50 text-slate-500 hover:text-court"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                      <button onclick="deleteMatch('${m.id}')" class="p-1.5 rounded-lg bg-slate-50 text-slate-500 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                  </div>
-                </div>
-
-                ${(m.tags && m.tags.length > 0) ? `
-                  <div class="flex flex-wrap gap-1.5">
-                    ${m.tags.map(t => `<span class="text-[10px] font-bold bg-teal-50 text-court px-2 py-0.5 rounded-full"># ${escapeHtml(t)}</span>`).join('')}
-                  </div>
-                ` : ''}
-
-                ${m.oppMemo ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 leading-relaxed"><span class="font-bold text-navy">相手特徴：</span>${escapeHtml(m.oppMemo)}</p>` : ''}
-
-                <div class="space-y-1.5 pt-1 text-xs">
-                  ${m.goodPoint ? `<div class="flex gap-2"><span class="shrink-0 font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded h-fit">Good</span><p class="text-slate-700 leading-relaxed">${escapeHtml(m.goodPoint)}</p></div>` : ''}
-                  ${m.nextPoint ? `<div class="flex gap-2"><span class="shrink-0 font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded h-fit">Next</span><p class="text-slate-700 leading-relaxed">${escapeHtml(m.nextPoint)}</p></div>` : ''}
-                  ${m.mentalNote ? `<div class="flex gap-2"><span class="shrink-0 font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded h-fit">戦術</span><p class="text-slate-700 leading-relaxed">${escapeHtml(m.mentalNote)}</p></div>` : ''}
-                </div>
+      const el = document.getElementById('matchesList');
+      if (!list.length) {
+        el.innerHTML = '<div class="empty-msg">試合記録がありません。</div>';
+        return;
+      }
+      el.innerHTML = list.map(m => {
+        const resCls = m.result === '勝' ? 'pill-green' : 'pill-red';
+        const tags = (m.features || []).map(t => `<span class="pill pill-blue">${escapeHtml(t)}</span>`).join(' ');
+        return `
+          <div class="item-box">
+            <div class="item-top">
+              <div>
+                <div class="item-meta">${escapeHtml(m.date)} ｜ ${escapeHtml(m.type)}</div>
+                <div class="item-title">vs ${escapeHtml(m.opponent)} ${m.pair ? `(${escapeHtml(m.pair)})` : ''}</div>
               </div>
-            `;
-          }).join('');
-
-      container.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="match-search" type="search" value="${escapeHtml(matchFilter.query)}" placeholder="学校名・特徴で検索..." class="w-full bg-white rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-court" />
-          </div>
-          <button onclick="openMatchModal()" class="shrink-0 inline-flex items-center gap-1 bg-court text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>記録
-          </button>
-        </div>
-
-        <div class="flex gap-2">
-          ${[['all', 'すべて'], ['win', '勝ちのみ'], ['loss', '負けのみ']].map(([val, label]) => `
-            <button onclick="setMatchResultFilter('${val}')" class="text-xs font-bold px-3 py-1.5 rounded-full transition ${matchFilter.result === val ? 'bg-navy text-white' : 'bg-white text-slate-500 border border-slate-200'}">${label}</button>
-          `).join('')}
-        </div>
-
-        <div class="space-y-3">${listHtml}</div>
-      `;
-
-      document.getElementById('match-search').addEventListener('input', (e) => {
-        matchFilter.query = e.target.value;
-        const pos = e.target.selectionStart;
-        renderMatches(container);
-        lucide.createIcons();
-        const input = document.getElementById('match-search');
-        input.focus();
-        input.setSelectionRange(pos, pos);
-      });
-    }
-
-    function setMatchResultFilter(val) {
-      matchFilter.result = val;
-      render();
+              <div style="text-align:right;">
+                <span class="pill ${resCls}">${escapeHtml(m.result)}</span>
+                <div style="font-weight:800;font-size:1.05rem;margin-top:2px;">${escapeHtml(m.score)}</div>
+              </div>
+            </div>
+            ${tags ? `<div class="chips" style="margin:6px 0;">${tags}</div>` : ''}
+            ${m.good ? `<div style="font-size:0.82rem;margin-top:4px;"><strong>👍 Good：</strong>${escapeHtml(m.good)}</div>` : ''}
+            ${m.next ? `<div style="font-size:0.82rem;margin-top:2px;"><strong>🔧 Next：</strong>${escapeHtml(m.next)}</div>` : ''}
+            ${m.memo ? `<div style="font-size:0.82rem;margin-top:2px;color:var(--text-muted);"><strong>📝 メモ：</strong>${escapeHtml(m.memo)}</div>` : ''}
+            <div class="item-actions">
+              <button class="btn btn-outline btn-sm" onclick="openMatchModal('${m.id}')">編集</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMatch('${m.id}')">削除</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function openMatchModal(id = null) {
-      const m = id ? state.matches.find(x => x.id === id) : null;
-      const selectedTags = new Set(m?.tags || []);
-      openModal(m ? '試合記録を編集' : '試合記録を追加', `
-        <form id="match-form" class="space-y-4">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">日付 *</label>
-              <input type="date" name="date" required value="${escapeHtml(m?.date || toDateStr())}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none" />
+      const m = id ? state.matches.find(x => x.id === id) : {
+        date: todayStr(), type: '練習試合', opponent: '', pair: '', score: '', result: '勝', features: [], good: '', next: '', memo: ''
+      };
+      const tagHtml = FEATURE_TAGS.map(t => `
+        <button type="button" class="chip ${(m.features||[]).includes(t) ? 'selected' : ''}" onclick="this.classList.toggle('selected')">${t}</button>
+      `).join('');
+
+      openModal(id ? '試合記録を編集' : '試合記録を追加', `
+        <form onsubmit="saveMatch(event, '${id || ''}')">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">日付</label>
+              <input id="mDate" type="date" class="form-control" value="${escapeHtml(m.date)}" required />
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">種別</label>
-              <select name="type" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-court focus:outline-none">
-                <option value="公式戦" ${m?.type === '公式戦' ? 'selected' : ''}>公式戦</option>
-                <option value="練習試合" ${m?.type !== '公式戦' ? 'selected' : ''}>練習試合</option>
+            <div class="form-group">
+              <label class="form-label">種別</label>
+              <select id="mType" class="form-control">
+                <option ${m.type==='練習試合'?'selected':''}>練習試合</option>
+                <option ${m.type==='公式戦'?'selected':''}>公式戦</option>
+                <option ${m.type==='部内戦'?'selected':''}>部内戦</option>
               </select>
             </div>
           </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">対戦相手（学校名） *</label>
-              <input type="text" name="school" required value="${escapeHtml(m?.school || '')}" placeholder="例：〇〇高校" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none" />
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">対戦校 *</label>
+              <input id="mOpp" class="form-control" required value="${escapeHtml(m.opponent)}" placeholder="例：〇〇高校" />
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">相手ペア名</label>
-              <input type="text" name="pair" value="${escapeHtml(m?.pair || '')}" placeholder="例：山田・鈴木" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none" />
+            <div class="form-group">
+              <label class="form-label">相手ペア名</label>
+              <input id="mPair" class="form-control" value="${escapeHtml(m.pair)}" placeholder="任意" />
             </div>
           </div>
-
-          <div class="grid grid-cols-3 gap-3 items-end">
-            <div>
-              <label class="block text-xs font-bold text-court mb-1">自分ゲーム</label>
-              <input type="number" min="0" max="9" name="myScore" required value="${m ? m.myScore : 4}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-center font-num text-lg font-bold focus:ring-2 focus:ring-court focus:outline-none" />
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">スコア *</label>
+              <input id="mScore" class="form-control" required value="${escapeHtml(m.score)}" placeholder="例：4-2" />
             </div>
-            <div>
-              <label class="block text-xs font-bold text-rose-500 mb-1">相手ゲーム</label>
-              <input type="number" min="0" max="9" name="oppScore" required value="${m ? m.oppScore : 2}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-center font-num text-lg font-bold focus:ring-2 focus:ring-court focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">コート</label>
-              <select name="court" class="w-full rounded-xl border border-slate-200 px-2 py-2.5 text-sm bg-white focus:ring-2 focus:ring-court focus:outline-none">
-                ${COURT_TYPES.map(c => `<option value="${c}" ${m?.court === c ? 'selected' : ''}>${c}</option>`).join('')}
+            <div class="form-group">
+              <label class="form-label">勝敗</label>
+              <select id="mResult" class="form-control">
+                <option ${m.result==='勝'?'selected':''}>勝</option>
+                <option ${m.result==='敗'?'selected':''}>敗</option>
               </select>
             </div>
           </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1.5">相手の特徴タグ（複数選択可）</label>
-            <div class="flex flex-wrap gap-1.5">
-              ${OPPONENT_TAGS.map(tag => `
-                <label class="cursor-pointer">
-                  <input type="checkbox" name="tags" value="${tag}" class="peer hidden" ${selectedTags.has(tag) ? 'checked' : ''} />
-                  <span class="inline-block text-xs font-bold px-2.5 py-1.5 rounded-full border border-slate-200 text-slate-500 peer-checked:bg-court peer-checked:text-white peer-checked:border-court transition">${tag}</span>
-                </label>
-              `).join('')}
-            </div>
+          <div class="form-group">
+            <label class="form-label">相手の特徴（複数選択可）</label>
+            <div class="chips" id="mFeatures">${tagHtml}</div>
           </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">相手の特徴メモ</label>
-            <textarea name="oppMemo" rows="2" placeholder="配球のクセ、狙い目など" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none">${escapeHtml(m?.oppMemo || '')}</textarea>
+          <div class="form-group">
+            <label class="form-label">良かった点（Good）</label>
+            <textarea id="mGood" class="form-control" rows="2">${escapeHtml(m.good)}</textarea>
           </div>
-
-          <div class="space-y-2.5 pt-1 border-t border-slate-100">
-            <p class="text-xs font-bold text-navy">自分のプレー振り返り</p>
-            <div>
-              <label class="block text-[11px] font-bold text-emerald-700 mb-1">良かった点 (Good)</label>
-              <textarea name="goodPoint" rows="2" placeholder="うまくできたプレー、通用した戦術" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">${escapeHtml(m?.goodPoint || '')}</textarea>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-amber-700 mb-1">改善点 (Next)</label>
-              <textarea name="nextPoint" rows="2" placeholder="次の練習で直したいこと" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">${escapeHtml(m?.nextPoint || '')}</textarea>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-indigo-700 mb-1">戦術・メンタルの気づき</label>
-              <textarea name="mentalNote" rows="2" placeholder="気持ちの切り替え、カウント別の配球など" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">${escapeHtml(m?.mentalNote || '')}</textarea>
-            </div>
+          <div class="form-group">
+            <label class="form-label">改善点（Next）</label>
+            <textarea id="mNext" class="form-control" rows="2">${escapeHtml(m.next)}</textarea>
           </div>
-
-          <button type="submit" class="w-full py-3 rounded-xl bg-court text-white font-bold text-sm shadow-md active:scale-[0.98] transition">保存する</button>
+          <div class="form-group">
+            <label class="form-label">メンタル・戦術の気づき</label>
+            <textarea id="mMemo" class="form-control" rows="2">${escapeHtml(m.memo)}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">保存する</button>
         </form>
-      `, () => {
-        document.getElementById('match-form').onsubmit = (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const item = {
-            id: m ? m.id : genId(),
-            date: fd.get('date'),
-            type: fd.get('type'),
-            school: fd.get('school').trim(),
-            pair: fd.get('pair').trim(),
-            myScore: Number(fd.get('myScore')),
-            oppScore: Number(fd.get('oppScore')),
-            court: fd.get('court'),
-            tags: fd.getAll('tags'),
-            oppMemo: fd.get('oppMemo').trim(),
-            goodPoint: fd.get('goodPoint').trim(),
-            nextPoint: fd.get('nextPoint').trim(),
-            mentalNote: fd.get('mentalNote').trim()
-          };
-          if (m) state.matches = state.matches.map(x => x.id === m.id ? item : x);
-          else state.matches.unshift(item);
-          saveState();
-          closeModal();
-          render();
-          showToast(m ? '試合記録を更新しました' : '試合記録を追加しました');
-        };
-      });
+      `);
     }
 
-    async function deleteMatch(id) {
-      const ok = await showConfirm('試合記録の削除', 'この試合記録を削除してもよろしいですか？');
-      if (!ok) return;
-      state.matches = state.matches.filter(m => m.id !== id);
-      saveState();
-      render();
-      showToast('試合記録を削除しました');
+    function saveMatch(e, id) {
+      e.preventDefault();
+      const features = Array.from(document.querySelectorAll('#mFeatures .chip.selected')).map(el => el.textContent);
+      const item = {
+        id: id || uid('m'),
+        date: document.getElementById('mDate').value,
+        type: document.getElementById('mType').value,
+        opponent: document.getElementById('mOpp').value.trim(),
+        pair: document.getElementById('mPair').value.trim(),
+        score: document.getElementById('mScore').value.trim(),
+        result: document.getElementById('mResult').value,
+        features,
+        good: document.getElementById('mGood').value.trim(),
+        next: document.getElementById('mNext').value.trim(),
+        memo: document.getElementById('mMemo').value.trim()
+      };
+      if (id) state.matches = state.matches.map(x => x.id === id ? item : x);
+      else state.matches.push(item);
+      saveState(); closeModal(); renderMatches(); renderHome(); showToast('試合記録を保存しました');
     }
 
-    /* =========================================================
-     * 3. 練習計画（カレンダー・予定）
-     * ========================================================= */
-    function renderCalendar(container) {
-      const year = calendarMonth.getFullYear();
-      const month = calendarMonth.getMonth();
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const todayStr = toDateStr();
-
-      let cellsHtml = '';
-      for (let i = 0; i < firstDay; i++) {
-        cellsHtml += `<div class="h-11"></div>`;
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const dayPlans = state.plans.filter(p => p.date === dStr);
-        const hasEvent = dayPlans.some(p => p.isEvent);
-        const hasPlan = dayPlans.length > 0;
-        const isSelected = dStr === selectedCalendarDate;
-        const isToday = dStr === todayStr;
-
-        cellsHtml += `
-          <button onclick="selectCalendarDate('${dStr}')" class="h-11 rounded-xl flex flex-col items-center justify-center relative transition ${isSelected ? 'bg-navy text-white font-bold shadow-sm' : isToday ? 'bg-teal-50 text-court font-bold' : 'hover:bg-slate-100 text-slate-700'}">
-            <span class="font-num text-sm leading-none">${d}</span>
-            <div class="flex gap-0.5 mt-1 h-1.5">
-              ${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>` : hasPlan ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-ball' : 'bg-court'}"></span>` : ''}
-            </div>
-          </button>
-        `;
-      }
-
-      const selectedPlans = state.plans.filter(p => p.date === selectedCalendarDate);
-      const conditionEmojis = ['', '😫', '😕', '😐', '🙂', '😁'];
-
-      const selectedHtml = selectedPlans.length === 0
-        ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400 text-sm">この日の予定はまだありません</div>`
-        : selectedPlans.map(p => `
-            <div class="bg-white rounded-2xl p-4 border ${p.isEvent ? 'border-amber-300' : 'border-slate-100'} shadow-sm space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  ${p.isEvent ? `<span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full mb-1">大会・試合</span>` : `<span class="inline-block text-[10px] font-bold bg-teal-50 text-court px-2 py-0.5 rounded-full mb-1">練習</span>`}
-                  <h4 class="font-bold text-base text-navy">${escapeHtml(p.title)}</h4>
-                </div>
-                <div class="flex gap-1">
-                  <button onclick="openPlanModal('${p.id}')" class="p-1.5 rounded-lg bg-slate-50 text-slate-500 hover:text-court"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                  <button onclick="deletePlan('${p.id}')" class="p-1.5 rounded-lg bg-slate-50 text-slate-500 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                </div>
-              </div>
-              ${p.theme ? `<p class="text-xs text-slate-700"><span class="font-bold text-navy">テーマ：</span>${escapeHtml(p.theme)}</p>` : ''}
-              <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-1.5">
-                <span class="font-bold">コンディション:</span>
-                <span class="text-base">${conditionEmojis[p.condition || 3]}</span>
-                <span class="font-num font-bold text-navy">${p.condition || 3} / 5</span>
-              </div>
-              ${p.memo ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(p.memo)}</p>` : ''}
-            </div>
-          `).join('');
-
-      container.innerHTML = `
-        <section class="bg-white rounded-3xl p-4 border border-slate-100 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-            <h2 class="font-bold text-base text-navy font-num">${year}年 ${month + 1}月</h2>
-            <button onclick="changeMonth(1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
-          </div>
-          <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 mb-1">
-            <div class="text-rose-400">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-blue-400">土</div>
-          </div>
-          <div class="grid grid-cols-7 gap-1">${cellsHtml}</div>
-          <div class="flex items-center justify-center gap-4 mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-court"></span>練習予定</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>大会・練習試合</span>
-          </div>
-        </section>
-
-        <section class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-navy">${escapeHtml(formatFullDateJP(selectedCalendarDate))}</h3>
-            <button onclick="openPlanModal()" class="inline-flex items-center gap-1 bg-court text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>予定追加
-            </button>
-          </div>
-          <div class="space-y-2.5">${selectedHtml}</div>
-        </section>
-      `;
+    function deleteMatch(id) {
+      if (!confirm('この試合記録を削除しますか？')) return;
+      state.matches = state.matches.filter(x => x.id !== id);
+      saveState(); renderMatches(); renderHome(); showToast('削除しました');
     }
 
+    /* ---------- PLAN & CALENDAR ---------- */
     function changeMonth(delta) {
-      calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + delta, 1);
-      render();
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderPlan();
     }
 
-    function selectCalendarDate(dateStr) {
-      selectedCalendarDate = dateStr;
-      render();
-    }
+    function renderPlan() {
+      document.getElementById('calMonthLabel').textContent = `${calYear}年 ${calMonth + 1}月`;
+      const dows = ['日','月','火','水','木','金','土'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      const first = new Date(calYear, calMonth, 1).getDay();
+      const last = new Date(calYear, calMonth + 1, 0).getDate();
+      for (let i = 0; i < first; i++) html += '<div></div>';
+      const today = todayStr();
+      for (let day = 1; day <= last; day++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const hasTour = state.tournaments.some(t => t.date === ds);
+        const hasPlan = state.plans[ds] && (state.plans[ds].note || state.plans[ds].cond);
+        const cls = ['cal-day'];
+        if (ds === today) cls.push('today');
+        if (ds === selectedDate) cls.push('selected');
+        html += `<div class="${cls.join(' ')}" onclick="selectDate('${ds}')">
+          <span>${day}</span>
+          <div class="cal-dots">${hasTour ? '<span class="dot dot-tour"></span>' : ''}${hasPlan ? '<span class="dot dot-plan"></span>' : ''}</div>
+        </div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
 
-    function openPlanModal(id = null) {
-      const p = id ? state.plans.find(x => x.id === id) : null;
-      const cond = p?.condition || 3;
-      openModal(p ? '予定を編集' : '予定を追加', `
-        <form id="plan-form" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">日付 *</label>
-            <input type="date" name="date" required value="${escapeHtml(p?.date || selectedCalendarDate)}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">予定タイトル *</label>
-            <input type="text" name="title" required value="${escapeHtml(p?.title || '')}" placeholder="例：放課後練習、〇〇杯" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none" />
-          </div>
-          <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 cursor-pointer">
-            <input type="checkbox" name="isEvent" class="w-4 h-4 accent-amber-500" ${p?.isEvent ? 'checked' : ''} />
-            <span class="text-xs font-bold text-amber-900">大会・練習試合としてマークする</span>
-          </label>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">強化テーマ</label>
-            <input type="text" name="theme" value="${escapeHtml(p?.theme || '')}" placeholder="例：サーブレシーブ強化" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1.5">コンディション（5段階）</label>
-            <div class="grid grid-cols-5 gap-2">
-              ${[[1,'😫'],[2,'😕'],[3,'😐'],[4,'🙂'],[5,'😁']].map(([val, em]) => `
-                <label class="cursor-pointer">
-                  <input type="radio" name="condition" value="${val}" class="peer hidden" ${cond === val ? 'checked' : ''} />
-                  <div class="flex flex-col items-center py-2 rounded-xl border border-slate-200 peer-checked:bg-teal-50 peer-checked:border-court transition">
-                    <span class="text-xl">${em}</span>
-                    <span class="text-[10px] font-bold text-slate-600">${val}</span>
-                  </div>
-                </label>
-              `).join('')}
+      document.getElementById('selectedDateLabel').textContent = `📅 ${selectedDate}`;
+      document.getElementById('addTourBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+
+      // Tournaments on selected date
+      const tours = state.tournaments.filter(t => t.date === selectedDate);
+      const tBox = document.getElementById('tournamentBox');
+      if (tours.length) {
+        tBox.innerHTML = tours.map(t => `
+          <div class="item-box" style="background:#FEF2F2;border-color:#FECACA;">
+            <div class="item-top">
+              <div>
+                <span class="pill pill-red">🔒 大会・試合日程</span>
+                <div class="item-title" style="margin-top:4px;">${escapeHtml(t.title)}</div>
+                ${t.note ? `<div class="item-meta">${escapeHtml(t.note)}</div>` : ''}
+              </div>
+              ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteTournament('${t.id}')">削除</button>` : ''}
             </div>
+          </div>`).join('');
+      } else {
+        tBox.innerHTML = isAdmin
+          ? '<div class="item-meta" style="margin-bottom:8px;">この日の大会日程は登録されていません（管理者モードで追加可能）。</div>'
+          : '<div class="item-meta" style="margin-bottom:8px;">🔒 大会日程の編集は管理者モード（設定⚙）から行えます。</div>';
+      }
+
+      const plan = state.plans[selectedDate] || { cond: 0, note: '' };
+      const labels = ['😫1', '😕2', '😐3', '🙂4', '😄5'];
+      document.getElementById('condButtons').innerHTML = [1,2,3,4,5].map(n => `
+        <button type="button" class="cond-btn ${plan.cond === n ? 'active' : ''}" onclick="setCond(${n})">${labels[n-1]}</button>
+      `).join('');
+      document.getElementById('planNote').value = plan.note || '';
+    }
+
+    function selectDate(ds) {
+      selectedDate = ds;
+      renderPlan();
+    }
+
+    function setCond(n) {
+      if (!state.plans[selectedDate]) state.plans[selectedDate] = { cond: n, note: '' };
+      else state.plans[selectedDate].cond = n;
+      saveState();
+      renderPlan();
+    }
+
+    function saveDailyPlan() {
+      const note = document.getElementById('planNote').value.trim();
+      const prev = state.plans[selectedDate] || { cond: 0 };
+      state.plans[selectedDate] = { cond: prev.cond, note };
+      saveState();
+      renderPlan();
+      showToast('計画・体調を保存しました');
+    }
+
+    function openTournamentModal() {
+      if (!isAdmin) return showToast('管理者モードが必要です');
+      openModal('大会・試合日程を追加（管理者）', `
+        <form onsubmit="saveTournament(event)">
+          <div class="form-group">
+            <label class="form-label">日付</label>
+            <input id="tDate" type="date" class="form-control" value="${selectedDate}" required />
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">体調・痛みメモ</label>
-            <textarea name="memo" rows="2" placeholder="疲労感、ケアしたい部位、持ち物など" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none">${escapeHtml(p?.memo || '')}</textarea>
+          <div class="form-group">
+            <label class="form-label">大会・試合名 *</label>
+            <input id="tTitle" class="form-control" required placeholder="例：〇〇地区大会" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-court text-white font-bold text-sm shadow-md active:scale-[0.98] transition">保存する</button>
+          <div class="form-group">
+            <label class="form-label">詳細・集合時間など</label>
+            <input id="tNote" class="form-control" placeholder="例：8:30集合 / オムニ" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">登録する</button>
         </form>
-      `, () => {
-        document.getElementById('plan-form').onsubmit = (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const item = {
-            id: p ? p.id : genId(),
-            date: fd.get('date'),
-            title: fd.get('title').trim(),
-            isEvent: fd.get('isEvent') === 'on',
-            theme: fd.get('theme').trim(),
-            condition: Number(fd.get('condition')),
-            memo: fd.get('memo').trim()
-          };
-          if (p) state.plans = state.plans.map(x => x.id === p.id ? item : x);
-          else state.plans.push(item);
-          selectedCalendarDate = item.date;
-          saveState();
-          closeModal();
-          render();
-          showToast(p ? '予定を更新しました' : '予定を追加しました');
-        };
+      `);
+    }
+
+    function saveTournament(e) {
+      e.preventDefault();
+      state.tournaments.push({
+        id: uid('t'),
+        date: document.getElementById('tDate').value,
+        title: document.getElementById('tTitle').value.trim(),
+        note: document.getElementById('tNote').value.trim()
       });
+      saveState(); closeModal(); renderPlan(); showToast('大会日程を登録しました');
     }
 
-    async function deletePlan(id) {
-      const ok = await showConfirm('予定の削除', 'この予定を削除してもよろしいですか？');
-      if (!ok) return;
-      state.plans = state.plans.filter(p => p.id !== id);
-      saveState();
-      render();
-      showToast('予定を削除しました');
+    function deleteTournament(id) {
+      if (!isAdmin) return;
+      if (!confirm('この大会日程を削除しますか？')) return;
+      state.tournaments = state.tournaments.filter(x => x.id !== id);
+      saveState(); renderPlan(); showToast('削除しました');
     }
 
-    /* =========================================================
-     * 4. 練習メニュー（ライブラリ＆今日の実行ログ）
-     * ========================================================= */
-    function renderMenus(container) {
-      const todayStr = toDateStr();
-      if (!state.menuLogs[todayStr]) state.menuLogs[todayStr] = { completedIds: [], memo: '' };
-      const log = state.menuLogs[todayStr];
-      const doneSet = new Set(log.completedIds || []);
+    /* ---------- MENUS ---------- */
+    function renderMenus() {
+      const ds = todayStr();
+      document.getElementById('logDateLabel').textContent = ds;
+      const dayLog = state.logs[ds] || {};
 
-      const totalDoneCount = state.menus.filter(m => doneSet.has(m.id)).length;
-      const totalDoneMinutes = state.menus
-        .filter(m => doneSet.has(m.id))
-        .reduce((sum, m) => sum + Number(m.minutes || 0), 0);
+      // Filter chips
+      document.getElementById('menuFilterChips').innerHTML = MENU_CATEGORIES.map(c => `
+        <button class="chip ${activeMenuCategory === c ? 'selected' : ''}" onclick="setMenuCategory('${c}')">${c}</button>
+      `).join('');
 
-      const filtered = menuCategory === 'すべて'
+      let doneCount = 0, totalMin = 0;
+      state.menus.forEach(m => {
+        if (dayLog[m.id] && dayLog[m.id].done) {
+          doneCount++;
+          totalMin += Number(m.minutes || 0);
+        }
+      });
+      document.getElementById('logSummaryPill').textContent = `${doneCount}件 / ${totalMin}分`;
+
+      const filtered = activeMenuCategory === 'すべて'
         ? state.menus
-        : state.menus.filter(m => m.category === menuCategory);
+        : state.menus.filter(m => m.category === activeMenuCategory);
 
-      const menusHtml = filtered.length === 0
-        ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400 text-sm">このカテゴリのメニューはありません</div>`
-        : filtered.map(m => {
-            const isDone = doneSet.has(m.id);
-            return `
-              <div class="bg-white rounded-2xl p-3.5 border ${isDone ? 'border-court/40 bg-teal-50/30' : 'border-slate-100'} shadow-sm flex items-start gap-3 transition">
-                <button onclick="toggleMenuDone('${m.id}')" class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${isDone ? 'bg-court border-court text-white' : 'border-slate-300 bg-white'}">
-                  ${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
-                </button>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(m.category)}</span>
-                    <span class="text-[11px] font-num font-bold text-court">${m.minutes}分</span>
-                  </div>
-                  <h4 class="font-bold text-sm mt-1 ${isDone ? 'line-through text-slate-400' : 'text-navy'}">${escapeHtml(m.name)}</h4>
-                  ${m.point ? `<p class="text-[11px] text-slate-500 mt-1 leading-relaxed">💡 ${escapeHtml(m.point)}</p>` : ''}
+      const el = document.getElementById('menuList');
+      if (!filtered.length) {
+        el.innerHTML = '<div class="empty-msg">このカテゴリのメニューはありません。</div>';
+        return;
+      }
+
+      el.innerHTML = filtered.map(m => {
+        const log = dayLog[m.id] || { done: false, memo: '' };
+        return `
+          <div class="item-box">
+            <div class="menu-check">
+              <input type="checkbox" ${log.done ? 'checked' : ''} onchange="toggleMenuDone('${m.id}', this.checked)" />
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="pill pill-blue">${escapeHtml(m.category)}</span>
+                  <span class="pill pill-gray">${escapeHtml(m.minutes)}分</span>
                 </div>
-                <button onclick="deleteMenu('${m.id}')" class="p-1.5 text-slate-300 hover:text-rose-500 shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-              </div>
-            `;
-          }).join('');
-
-      container.innerHTML = `
-        <!-- 今日の練習サマリー -->
-        <section class="bg-gradient-to-r from-navy to-court text-white rounded-3xl p-4 shadow-md space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-[11px] text-teal-100 font-bold">今日の練習ログ (${formatDateJP(todayStr)})</p>
-              <div class="flex items-baseline gap-3 mt-0.5">
-                <span class="font-num text-2xl font-extrabold text-ball">${totalDoneMinutes}<span class="text-xs font-bold text-white ml-0.5">分</span></span>
-                <span class="text-xs font-bold text-white/90">達成 ${totalDoneCount} / ${state.menus.length} メニュー</span>
+                <div class="item-title" style="margin-top:4px;${log.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${escapeHtml(m.name)}</div>
+                ${m.tip ? `<div class="item-meta">💡 ${escapeHtml(m.tip)}</div>` : ''}
+                <div class="form-group" style="margin:8px 0 0;">
+                  <input type="text" class="form-control" style="padding:6px 9px;font-size:0.82rem;" placeholder="今日の感触・一言メモ" value="${escapeHtml(log.memo || '')}" onchange="saveMenuMemo('${m.id}', this.value)" />
+                </div>
+                <div class="item-actions">
+                  <button class="btn btn-outline btn-sm" onclick="openMenuModal('${m.id}')">編集</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteMenu('${m.id}')">削除</button>
+                </div>
               </div>
             </div>
-            <button onclick="openMenuModal()" class="bg-white text-navy text-xs font-bold px-3 py-2 rounded-xl shadow-sm inline-flex items-center gap-1 active:scale-95 transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>追加
-            </button>
-          </div>
-          <div>
-            <input id="today-menu-memo" type="text" value="${escapeHtml(log.memo || '')}" placeholder="今日の感触・一言メモ（自動保存）" class="w-full bg-white/15 placeholder:text-white/60 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ball" />
-          </div>
-        </section>
-
-        <!-- カテゴリフィルタ -->
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          ${MENU_CATEGORIES.map(c => `
-            <button onclick="setMenuCategory('${c}')" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full transition ${menuCategory === c ? 'bg-navy text-white' : 'bg-white text-slate-500 border border-slate-200'}">${c}</button>
-          `).join('')}
-        </div>
-
-        <!-- メニュー一覧 -->
-        <div class="space-y-2.5">${menusHtml}</div>
-      `;
-
-      document.getElementById('today-menu-memo').addEventListener('change', (e) => {
-        state.menuLogs[todayStr].memo = e.target.value.trim();
-        saveState();
-        showToast('一言メモを保存しました');
-      });
+          </div>`;
+      }).join('');
     }
 
-    function setMenuCategory(cat) {
-      menuCategory = cat;
-      render();
+    function setMenuCategory(c) {
+      activeMenuCategory = c;
+      renderMenus();
     }
 
-    function toggleMenuDone(menuId) {
-      const todayStr = toDateStr();
-      if (!state.menuLogs[todayStr]) state.menuLogs[todayStr] = { completedIds: [], memo: '' };
-      const list = state.menuLogs[todayStr].completedIds;
-      const idx = list.indexOf(menuId);
-      if (idx >= 0) list.splice(idx, 1);
-      else list.push(menuId);
+    function toggleMenuDone(id, checked) {
+      const ds = todayStr();
+      if (!state.logs[ds]) state.logs[ds] = {};
+      if (!state.logs[ds][id]) state.logs[ds][id] = { done: false, memo: '' };
+      state.logs[ds][id].done = checked;
+      saveState(); renderMenus(); renderHome();
+    }
+
+    function saveMenuMemo(id, memo) {
+      const ds = todayStr();
+      if (!state.logs[ds]) state.logs[ds] = {};
+      if (!state.logs[ds][id]) state.logs[ds][id] = { done: false, memo: '' };
+      state.logs[ds][id].memo = memo.trim();
       saveState();
-      render();
+      showToast('メモを保存しました');
     }
 
-    function openMenuModal() {
-      openModal('練習メニューを追加', `
-        <form id="menu-form" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">メニュー名 *</label>
-            <input type="text" name="name" required placeholder="例：バックハンド切り返し" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">カテゴリ</label>
-              <select name="category" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-court focus:outline-none">
-                ${MENU_CATEGORIES.filter(c => c !== 'すべて').map(c => `<option value="${c}">${c}</option>`).join('')}
+    function openMenuModal(id = null) {
+      const m = id ? state.menus.find(x => x.id === id) : { category: '共通', name: '', minutes: 15, tip: '' };
+      openModal(id ? '練習メニューを編集' : '基本メニューを追加', `
+        <form onsubmit="saveMenu(event, '${id || ''}')">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">カテゴリ</label>
+              <select id="mnCat" class="form-control">
+                ${MENU_CATEGORIES.filter(c => c !== 'すべて').map(c => `<option ${m.category === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">目安時間（分）</label>
-              <input type="number" name="minutes" min="1" max="180" value="15" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-num focus:ring-2 focus:ring-court focus:outline-none" />
+            <div class="form-group">
+              <label class="form-label">目安時間（分）</label>
+              <input id="mnMin" type="number" min="1" class="form-control" value="${escapeHtml(m.minutes)}" required />
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">意識するポイント（コツ）</label>
-            <textarea name="point" rows="2" placeholder="フォームやフットワークで意識すること" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-court focus:outline-none"></textarea>
+          <div class="form-group">
+            <label class="form-label">メニュー名 *</label>
+            <input id="mnName" class="form-control" required value="${escapeHtml(m.name)}" placeholder="例：サービスレシーブ" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-court text-white font-bold text-sm shadow-md active:scale-[0.98] transition">追加する</button>
+          <div class="form-group">
+            <label class="form-label">意識するポイント（コツ）</label>
+            <textarea id="mnTip" class="form-control" rows="2" placeholder="例：ファーストのコースを予測して構える">${escapeHtml(m.tip)}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">保存する</button>
         </form>
-      `, () => {
-        document.getElementById('menu-form').onsubmit = (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          state.menus.push({
-            id: genId(),
-            name: fd.get('name').trim(),
-            category: fd.get('category'),
-            minutes: Number(fd.get('minutes')),
-            point: fd.get('point').trim()
-          });
-          saveState();
-          closeModal();
-          render();
-          showToast('メニューを追加しました');
-        };
-      });
+      `);
     }
 
-    async function deleteMenu(id) {
-      const ok = await showConfirm('メニューの削除', 'この練習メニューを削除してもよろしいですか？');
-      if (!ok) return;
-      state.menus = state.menus.filter(m => m.id !== id);
-      saveState();
-      render();
-      showToast('メニューを削除しました');
+    function saveMenu(e, id) {
+      e.preventDefault();
+      const item = {
+        id: id || uid('mn'),
+        category: document.getElementById('mnCat').value,
+        minutes: Number(document.getElementById('mnMin').value) || 10,
+        name: document.getElementById('mnName').value.trim(),
+        tip: document.getElementById('mnTip').value.trim()
+      };
+      if (id) state.menus = state.menus.map(x => x.id === id ? item : x);
+      else state.menus.push(item);
+      saveState(); closeModal(); renderMenus(); showToast('メニューを保存しました');
     }
 
-    /* =========================================================
-     * 設定モーダル（エクスポート・インポート・全リセット）
-     * ========================================================= */
-    document.getElementById('btn-open-settings').addEventListener('click', () => {
-      openModal('データ管理・設定', `
-        <div class="space-y-4">
-          <p class="text-xs text-slate-500 leading-relaxed">
-            すべてのデータは、お使いのブラウザ（localStorage）に自動保存されています。機種変更やバックアップ用にJSONファイルとして書き出し・読み込みができます。
-          </p>
-          <button id="btn-export" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-navy text-white font-bold text-sm active:scale-[0.98] transition">
-            <i data-lucide="download" class="w-4 h-4"></i>データを書き出す（JSON）
-          </button>
-          <label class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer hover:bg-slate-200 transition">
-            <i data-lucide="upload" class="w-4 h-4"></i>データを読み込む（JSON）
-            <input id="input-import" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <div class="pt-3 border-t border-slate-100">
-            <button id="btn-reset" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-rose-200 text-rose-600 font-bold text-sm hover:bg-rose-50 transition">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>データを初期状態にリセット
-            </button>
+    function deleteMenu(id) {
+      if (!confirm('この練習メニューを削除しますか？')) return;
+      state.menus = state.menus.filter(x => x.id !== id);
+      saveState(); renderMenus(); showToast('削除しました');
+    }
+
+    /* ---------- SETTINGS & ADMIN ---------- */
+    function openSettingsModal() {
+      openModal('設定・バックアップ', `
+        <div class="item-box">
+          <div class="item-title">🔒 管理者モード（大会日程の編集用）</div>
+          <div class="item-meta" style="margin-bottom:8px;">
+            現在：<strong>${isAdmin ? 'ON（編集中）' : 'OFF（閲覧専用）'}</strong>
+          </div>
+          ${isAdmin
+            ? `<button class="btn btn-outline btn-block" onclick="toggleAdmin(false)">管理者モードをOFFにする</button>`
+            : `<div style="display:flex;gap:8px;">
+                 <input id="adminPinInput" type="password" inputmode="numeric" class="form-control" placeholder="PINコード (初期: 1234)" />
+                 <button class="btn btn-primary" onclick="tryAdminLogin()">解除</button>
+               </div>`
+          }
+        </div>
+
+        <div class="item-box">
+          <div class="item-title">💾 データのバックアップ</div>
+          <div class="item-meta" style="margin-bottom:8px;">機種変更や履歴削除に備えてJSONファイルで保存できます。</div>
+          <button class="btn btn-primary btn-block" onclick="exportBackup()">バックアップを書き出す (JSON)</button>
+          <div style="margin-top:8px;">
+            <label class="form-label">バックアップから復元</label>
+            <input type="file" accept=".json" class="form-control" onchange="importBackup(event)" />
           </div>
         </div>
-      `, () => {
-        document.getElementById('btn-export').onclick = () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `courtnote-backup-${toDateStr()}.json`;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast('バックアップを書き出しました');
-        };
-        document.getElementById('input-import').onchange = (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const parsed = JSON.parse(reader.result);
-              if (!parsed || typeof parsed !== 'object') throw new Error();
-              state = parsed;
-              saveState();
-              closeModal();
-              render();
-              showToast('データを読み込みました');
-            } catch {
-              showToast('JSONファイルの形式が正しくありません');
-            }
-          };
-          reader.readAsText(file);
-        };
-        document.getElementById('btn-reset').onclick = async () => {
-          const ok = await showConfirm('データの初期化', 'すべての記録を消去し、サンプルデータに戻しますか？', 'リセットする');
-          if (!ok) return;
-          state = createInitialData();
-          saveState();
-          closeModal();
-          render();
-          showToast('初期データにリセットしました');
-        };
-      });
-    });
 
-    // 初期起動
-    switchTab('home');
+        <div class="item-box">
+          <div class="item-title" style="color:var(--danger);">⚠️ データ初期化</div>
+          <button class="btn btn-danger btn-block" style="margin-top:6px;" onclick="resetAllData()">すべてのデータを初期状態に戻す</button>
+        </div>
+      `);
+    }
+
+    function tryAdminLogin() {
+      const pin = document.getElementById('adminPinInput').value;
+      if (pin === ADMIN_PIN) {
+        toggleAdmin(true);
+      } else {
+        showToast('PINコードが違います');
+      }
+    }
+
+    function toggleAdmin(flag) {
+      isAdmin = flag;
+      document.getElementById('adminBadge').style.display = isAdmin ? 'inline-block' : 'none';
+      closeModal();
+      renderPlan();
+      showToast(isAdmin ? '管理者モードをONにしました' : '管理者モードをOFFにしました');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `seifu-courtlog-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('バックアップを保存しました');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = Object.assign(defaultData(), parsed);
+          saveState(); closeModal(); renderHome(); renderMatches(); renderPlan(); renderMenus();
+          showToast('データを復元しました');
+        } catch (err) {
+          showToast('ファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm('本当にすべてのデータを初期化しますか？')) return;
+      state = defaultData();
+      saveState(); closeModal(); renderHome(); renderMatches(); renderPlan(); renderMenus();
+      showToast('初期状態に戻しました');
+    }
+
+    // Init
+    renderHome();
   </script>
 </body>
 </html>
